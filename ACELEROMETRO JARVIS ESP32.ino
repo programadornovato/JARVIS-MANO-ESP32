@@ -16,6 +16,7 @@
 #include "gestos.h"
 
 const int PIN_SDA = 21, PIN_SCL = 22, PIN_BOTON = 4;
+const int PIN_LED = 2;   // LED azul de la placa (algunas de 38 pines no lo traen)
 
 const bool USAR_BOTON = true;          // false = sin boton (mas falsas activaciones)
 const bool CAMBIAR_DE_MONITOR = true;  // false = acoplar a la mitad de la pantalla
@@ -31,6 +32,9 @@ DetectorGestos detector;
 float ceroX = 0, ceroZ = 0;
 bool sensorListo = false, estabaConectado = false;
 unsigned long ultimaLectura = 0, ultimoIntento = 0;
+bool verEnVivo = false;            // lo activa VER_MOVIMIENTO.html
+unsigned long ultimoEnvio = 0, parpadeoHasta = 0;
+float picoV = 0, picoH = 0;
 
 bool escribirMPU(uint8_t registro, uint8_t valor) {
   Wire.beginTransmission(MPU);
@@ -84,7 +88,25 @@ bool iniciarSensor() {
   return true;
 }
 
+// Datos para VER_MOVIMIENTO.html: vertical, horizontal, boton, bluetooth, sensor, espera
+void enviarEstado() {
+  if (!verEnVivo || millis() - ultimoEnvio < 50) return;
+  ultimoEnvio = millis();
+  Serial.printf("D,%d,%d,%d,%d,%d,%d\n", (int)picoV, (int)picoH,
+                digitalRead(PIN_BOTON) == LOW, teclado.isConnected(), sensorListo,
+                detector.esperando());
+  picoV = picoH = 0;
+}
+
+// Fijo = boton presionado. Parpadeo rapido = gesto detectado.
+void actualizarLed() {
+  bool encendido = digitalRead(PIN_BOTON) == LOW;
+  if (millis() < parpadeoHasta) encendido = (millis() / 60) % 2;
+  digitalWrite(PIN_LED, encendido);
+}
+
 void ejecutar(Gesto g) {
+  parpadeoHasta = millis() + 700;
   const char *nombres[] = {"", "IZQUIERDA", "DERECHA", "ARRIBA", "ABAJO"};
   Serial.print("Gesto: ");
   Serial.println(nombres[g]);
@@ -107,6 +129,7 @@ void ejecutar(Gesto g) {
 void setup() {
   Serial.begin(115200);
   pinMode(PIN_BOTON, INPUT_PULLUP);
+  pinMode(PIN_LED, OUTPUT);
   Wire.begin(PIN_SDA, PIN_SCL);
   Wire.setClock(400000);
   teclado.begin();
@@ -125,7 +148,11 @@ void loop() {
     case 'd': ejecutar(DERECHA); break;
     case 'a': ejecutar(ARRIBA); break;
     case 'b': ejecutar(ABAJO); break;
+    case 'v': verEnVivo = true; break;
+    case 'x': verEnVivo = false; break;
   }
+  actualizarLed();
+  enviarEstado();
 
   if (!sensorListo) {
     if (ultimoIntento == 0 || millis() - ultimoIntento > 2000) {
@@ -150,6 +177,9 @@ void loop() {
   }
   float vertical = (x - ceroX) * (INVERTIR_VERTICAL ? -1 : 1);
   float horizontal = (z - ceroZ) * (INVERTIR_HORIZONTAL ? -1 : 1);
+
+  if (fabsf(vertical) > fabsf(picoV)) picoV = vertical;
+  if (fabsf(horizontal) > fabsf(picoH)) picoH = horizontal;
 
   Gesto g = detector.actualizar(vertical, horizontal, dt, millis(),
                                 USAR_BOTON, digitalRead(PIN_BOTON) == LOW);

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis con la mano · Ver movimiento</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#fff;font-family:"Segoe UI",system-ui,sans-serif;background:radial-gradient(ellipse at 50% 30%,#10325a,#081527 55%,#030811);padding:22px 32px}
+header{display:flex;align-items:center;gap:18px;flex-wrap:wrap}h1{font-size:26px;margin:0;flex:1}
+button{font:700 17px "Segoe UI",sans-serif;padding:12px 24px;border:0;border-radius:12px;background:#2AA3E8;color:#04121f;cursor:pointer}
+.luces{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
+.luz{padding:14px 18px;border-radius:14px;background:#0c2038;border:2px solid #24425f;font-size:17px;color:#b8cfe6}
+.luz b{display:block;font-size:22px;color:#fff}.luz.si{border-color:#5CFF9D;background:#0c3527}.luz.no{border-color:#FF5A5A;background:#371620}
+#aviso{min-height:58px;padding:14px 18px;border-radius:14px;background:#2d2410;border:2px solid #FFB454;color:#FFDDA6;font-size:20px;margin-bottom:18px}
+main{display:grid;grid-template-columns:1.1fr 1fr;gap:20px}
+.caja{background:#0a1b30;border:1px solid #24425f;border-radius:18px;padding:20px}
+#gesto{text-align:center;display:flex;flex-direction:column;justify-content:center;transition:background .2s}
+#flecha{font-size:130px;line-height:1.1;font-weight:900;color:#4CC3FF}#nombre{font-size:38px;font-weight:800}#gesto.ok{background:#0f5a38}#cuenta{color:#b8cfe6;font-size:17px}
+.fila{margin-bottom:26px}.fila div:first-child{display:flex;justify-content:space-between;font-size:18px;margin-bottom:8px}
+.barra{position:relative;height:38px;background:#061120;border-radius:10px;overflow:hidden}
+.barra i{position:absolute;top:0;bottom:0;left:50%;width:0;background:#4CC3FF}.barra i.fuerte{background:#5CFF9D}
+.barra s{position:absolute;top:0;bottom:0;width:3px;background:#FFB454}
+#log{font:15px Consolas,monospace;height:132px;overflow:auto;color:#b8cfe6;white-space:pre-wrap}
+small{color:#9DB8D2;font-size:15px}
+@media(max-width:900px){main,.luces{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>🖐️ Jarvis con la mano · Ver movimiento</h1><button id="con">Conectar ESP32</button></header>
+<div class="luces"><div class="luz" id="lb">Botón ACTIVAR<b>—</b></div><div class="luz" id="lt">Bluetooth<b>—</b></div><div class="luz" id="ls">Sensor<b>—</b></div></div>
+<div id="aviso">Conecta el ESP32 por USB, pulsa «Conectar ESP32» y elige su puerto COM.</div>
+<main><section class="caja" id="gesto"><div id="flecha">·</div><div id="nombre">Sin gestos</div><div id="cuenta">0 detectados</div></section>
+<section class="caja"><div class="fila"><div><span>← Izquierda / Derecha →</span><b id="nh">0</b></div><div class="barra"><i id="bh"></i><s style="left:31.25%"></s><s style="left:68.75%"></s></div></div>
+<div class="fila"><div><span>↓ Abajo / Arriba ↑</span><b id="nv">0</b></div><div class="barra"><i id="bv"></i><s style="left:31.25%"></s><s style="left:68.75%"></s></div></div>
+<small>La barra debe pasar la raya naranja (150 °/s) y girar unos 25°.</small><h3>Mensajes</h3><div id="log"></div></section></main>
+<script>
+const $=i=>document.getElementById(i),F={IZQUIERDA:"←",DERECHA:"→",ARRIBA:"↑",ABAJO:"↓"};
+let datos=0,desde=0,total=0,puerto=null,picoPulsado=0,flojo=0;
+function luz(id,ok,t){$(id).className="luz "+(ok===null?"":ok?"si":"no");$(id).lastElementChild.textContent=t}
+function barra(i,v){const e=$("b"+i),w=Math.min(50,Math.abs(v)/8);e.style.width=w+"%";e.style.left=(v<0?50-w:50)+"%";e.className=Math.abs(v)>=150?"fuerte":"";$("n"+i).textContent=Math.abs(v)+" °/s"}
+function anota(t){const l=$("log");l.textContent+=new Date().toLocaleTimeString()+"  "+t+"\n";l.scrollTop=1e9}
+function linea(t){
+  if(t.startsWith("D,")){
+    const a=t.split(",").slice(1).map(Number);if(a.length!==6||a.some(isNaN))return;
+    const [v,h,b,bt,s,esp]=a;datos=Date.now();
+    barra("h",-h);barra("v",v);   // giro + = izquierda
+    if(b&&!desde){desde=Date.now();picoPulsado=0}
+    if(b)picoPulsado=Math.max(picoPulsado,Math.abs(v),Math.abs(h));
+    if(!b){if(desde)flojo=picoPulsado>40&&picoPulsado<150?Date.now():0;desde=0}
+    luz("lb",b?true:null,b?"PRESIONADO":"Suelto");luz("lt",!!bt,bt?"Conectado":"Desconectado");luz("ls",!!s,s?"Listo":"Sin señal");
+    $("aviso").textContent=
+      !s?"El sensor no responde o se está calibrando. Deja la mano quieta; si sigue así, revisa VCC, GND, SDA y SCL.":
+      b&&Date.now()-desde>5000?"El botón lleva más de 5 segundos presionado. ¿Ya lo soltaste? Entonces está mal conectado: usa dos patas en DIAGONAL.":
+      !bt?"Bluetooth desconectado: el gesto se detecta, pero no llega a Windows. Revisa «JARVIS Mano» en Bluetooth.":
+      b&&esp?"✅ Gesto detectado. SUELTA el botón para poder hacer otro.":
+      b?"Ahora GIRA la mano rápido, sin soltar el botón.":
+      Date.now()-flojo<4000?"Giro muy lento: no llegó a la raya naranja. Hazlo más rápido.":
+      "Listo. Mantén presionado ACTIVAR y gira la mano.";
+    return}
+  const g=t.match(/^Gesto: (\w+)/);
+  if(g){total++;$("flecha").textContent=F[g[1]]||"?";$("nombre").textContent=g[1];$("cuenta").textContent=total+(total===1?" detectado":" detectados");$("gesto").classList.add("ok");setTimeout(()=>$("gesto").classList.remove("ok"),600)}
+  if(t.trim())anota(t.trim());
+}
+$("con").onclick=async()=>{
+  if(!navigator.serial){$("aviso").textContent="Abre esta página en Google Chrome o Edge, en la PC.";return}
+  try{puerto=await navigator.serial.requestPort();await puerto.open({baudRate:115200})}
+  catch(e){if(e.name!=="NotFoundError")$("aviso").textContent="No se pudo abrir el puerto. Cierra monitor.bat, Arduino IDE o la página de grabar y vuelve a intentar.";return}
+  $("con").disabled=true;$("con").textContent="Conectado";$("aviso").textContent="Esperando datos… deja la mano quieta.";
+  const w=puerto.writable.getWriter(),ini=Date.now();
+  const pide=setInterval(()=>{if(Date.now()-datos>1500){w.write(new TextEncoder().encode("v")).catch(()=>{});
+    if(!datos&&Date.now()-ini>9000)$("aviso").textContent="No llegan datos. Presiona EN y comprueba que grabaste el firmware.bin nuevo (1.1.0)."}},1000);
+  const d=new TextDecoder();let resto="";const r=puerto.readable.getReader();
+  try{for(;;){const{value,done}=await r.read();if(done)break;resto+=d.decode(value,{stream:true});const l=resto.split(/\r?\n/);resto=l.pop();l.forEach(linea)}}catch(e){}
+  clearInterval(pide);datos=0;$("con").disabled=false;$("con").textContent="Conectar ESP32";$("aviso").textContent="Se desconectó el USB. Vuelve a conectar.";
+  try{r.releaseLock();w.releaseLock();await puerto.close()}catch(e){}
+};
+if(location.hash==="#demo"){linea("Bluetooth conectado.");linea("Sensor listo.");linea("D,20,-60,1,1,1,0");linea("Gesto: DERECHA");linea("D,35,-240,1,1,1,1")}
+if(location.hash==="#trabado"){linea("D,0,0,1,1,1,1");desde=Date.now()-6000;linea("D,0,0,1,1,1,1")}
+</script></body></html>

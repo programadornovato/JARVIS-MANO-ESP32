@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Escenas del guion</title>
+<!-- Abrir escenas.html?n=1 (o ?n=intro) ; &ver=8 la anima en bucle de 8 s; &t=5 queda quieta en el segundo 5 -->
+<style>html,body{margin:0;background:#030811;overflow:hidden}svg{display:block;width:100vw;height:100vh}text{font-family:"Segoe UI",system-ui,sans-serif;font-weight:700;fill:#fff}
+.m{text-anchor:middle}.neon{filter:url(#glow)}</style></head><body><script src="piezas.js"></script><script src="escenas.js"></script><script>
+function render(t){estre(t);A[n](t)}
+const Q=new URLSearchParams(location.search),n=Q.get('n')||'1';
+document.body.innerHTML=`<svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${defs}${E[n]()}</svg>`;
+if(Q.has('t'))render(+Q.get('t'));else if(Q.has('ver')){const d=+Q.get('ver')||8,t0=performance.now();(function b(){render((performance.now()-t0)/1000%d);requestAnimationFrame(b)})()}
+</script></body></html>

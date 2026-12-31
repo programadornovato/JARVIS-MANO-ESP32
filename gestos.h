@@ -56,6 +56,9 @@ public:
     return g;
   }
 
+  // true = ya hizo un gesto y espera a que sueltes el boton
+  bool esperando() { return usado; }
+
 private:
   void limpiar() { anguloV = anguloH = pico = 0; }
   float anguloV = 0, anguloH = 0, pico = 0;

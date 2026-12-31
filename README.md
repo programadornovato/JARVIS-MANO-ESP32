@@ -2,7 +2,7 @@
 
 Giras la mano y **la ventana cambia de monitor**. El ESP32 se conecta por Bluetooth y Windows 11 lo ve como un teclado: **no se instala nada en la PC**.
 
-> 🚧 **En pruebas:** compila, pero falta probarlo en una placa real.
+> 🚧 **Versión 1.1.0 en pruebas:** ya detecta gestos y mueve ventanas en una placa real; falta terminar de probar todo.
 
 ## 🧰 Materiales
 
@@ -58,11 +58,17 @@ Pon el sensor plano sobre la mano, con los chips hacia arriba y la **flecha Y ha
 | Arriba | Win + ↑ | Maximiza |
 | Abajo | Win + ↓ | Restaura; otra vez, minimiza |
 
+## 👀 Ver el movimiento en vivo
+
+Abre **[VER_MOVIMIENTO](https://programadornovato.github.io/JARVIS-MANO-ESP32/VER_MOVIMIENTO.html)** en Chrome o Edge con el ESP32 conectado por USB, pulsa **Conectar ESP32** y elige su puerto. Muestra el giro, el botón, el Bluetooth, el sensor y el gesto detectado. Necesita el firmware 1.1.0.
+
+Si tu placa tiene LED en G2, se queda fijo al presionar el botón y parpadea al detectar un gesto.
+
 ## 🩺 Problemas comunes
 
 | Síntoma | Solución |
 |---|---|
-| "No encuentro el MPU-6050" en el monitor | Revisa VCC, GND, SDA y SCL |
+| Sensor "Sin señal" o "No encuentro el MPU-6050" | Cable flojo o pines sin soldar: revisa VCC, GND, SDA y SCL |
 | Nunca dice "Sensor listo" | Deja la mano quieta mientras calibra |
 | Izquierda y derecha no hacen nada | Hacen falta dos monitores |
 | Se mueve al revés | Cambia `INVERTIR_HORIZONTAL` o `INVERTIR_VERTICAL` en el `.ino` |
