@@ -129,7 +129,7 @@
 <circle cx="614" cy="119" r="6" fill="#1b1b1b" stroke="#F2CF5B" stroke-width="2.5"/><text class="th" x="628" y="125" fill="#FFB9B9">VCC</text><circle cx="614" cy="143" r="6" fill="#1b1b1b" stroke="#F2CF5B" stroke-width="2.5"/><text class="th" x="628" y="149" fill="#fff">GND</text><circle cx="614" cy="167" r="6" fill="#1b1b1b" stroke="#F2CF5B" stroke-width="2.5"/><text class="th" x="628" y="173" fill="#FFD84D">SCL</text><circle cx="614" cy="191" r="6" fill="#1b1b1b" stroke="#F2CF5B" stroke-width="2.5"/><text class="th" x="628" y="197" fill="#5CC8FF">SDA</text><circle cx="614" cy="215" r="6" fill="#1b1b1b" stroke="#8a7a3c" stroke-width="2.5"/><text class="ts" x="628" y="221" fill="#9DB8D2">XDA</text><circle cx="614" cy="239" r="6" fill="#1b1b1b" stroke="#8a7a3c" stroke-width="2.5"/><text class="ts" x="628" y="245" fill="#9DB8D2">XCL</text><circle cx="614" cy="263" r="6" fill="#1b1b1b" stroke="#8a7a3c" stroke-width="2.5"/><text class="ts" x="628" y="269" fill="#9DB8D2">AD0</text><circle cx="614" cy="287" r="6" fill="#1b1b1b" stroke="#8a7a3c" stroke-width="2.5"/><text class="ts" x="628" y="293" fill="#9DB8D2">INT</text></g>
 
 <g id="c-boton" class="comp"><g transform="translate(0 -90)">
-<text class="th lbl" x="638" y="590" text-anchor="middle">Botón: “Jarvis, hazme caso”</text>
+<text class="th lbl" x="638" y="590" text-anchor="middle">Botón ACTIVAR</text>
 <rect x="560" y="462" width="156" height="104" rx="14" fill="#E8EDF2" stroke="#A9B2BD" stroke-width="3"/>
 <circle cx="646" cy="514" r="38" fill="#C9D3DC" stroke="#8C99A6" stroke-width="2"/><circle cx="646" cy="514" r="28" fill="#2AA3E8" stroke="#14608C" stroke-width="2"/><path d="M646 500V528M632 514H660" stroke="#fff" stroke-width="0"/>
 <g fill="#1b1b1b" stroke="#F2CF5B" stroke-width="2.5"><circle cx="574" cy="486" r="6"/><circle cx="574" cy="542" r="6"/></g>
@@ -199,7 +199,7 @@ const STEPS=[
  {intro:true,view:FULL},
  {n:"Paso 1",title:"ESP32 de 38 pines",sub:"Lee el sensor, reconoce el gesto y habla con la PC por Bluetooth.",comps:["c-board"],wires:[],notes:["Primero grábale <b>firmware.bin</b> por USB","Con el USB hacia abajo, <b>3V3</b> queda arriba a la izquierda"],warn:"⚠️ Desconecta el USB antes de armar. No uses CMD, CLK ni SD0 a SD3.",view:[-20,70,450,600]},
  {n:"Paso 2",title:"Sensor MPU‑6050",sub:"Siente hacia dónde giras la mano. Son 4 cables.",comps:["c-sensor"],wires:["sv","sg","sc","sd"],notes:["XDA, XCL, AD0 e INT quedan libres"],warn:"⚠️ El VCC va al 3V3, no al 5V.",view:[0,40,800,630]},
- {n:"Paso 3",title:"Botón",sub:"Una pata a GND y la otra a G4. No lleva resistencia.",comps:["c-boton"],wires:["bg","bio"],notes:["Jarvis solo obedece mientras lo <b>mantienes pulsado</b>","Si es de 4 patas, usa dos en <b>diagonal</b>"],view:[180,220,600,330]},
+ {n:"Paso 3",title:"Botón ACTIVAR",sub:"Una pata a GND y la otra a G4. No lleva resistencia.",comps:["c-boton"],wires:["bg","bio"],notes:["Jarvis solo obedece mientras lo <b>mantienes pulsado</b>","Si es de 4 patas, usa dos en <b>diagonal</b>"],view:[180,220,600,330]},
  {n:"¡Listo!",title:"¡Controla tu PC!",sub:"Mantén el botón, gira la mano y la ventana cambia de monitor.",comps:["c-hand","c-pc"],wires:[],notes:["Al encender, deja la mano quieta 3 segundos","<b>Arriba</b>: maximiza","<b>Abajo</b>: restaura o minimiza","En Windows agrega el dispositivo <b>JARVIS Mano</b>"],final:true,view:FULL}
 ];
 const NS="http://www.w3.org/2000/svg";
