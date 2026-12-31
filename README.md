@@ -8,7 +8,7 @@ Giras la mano y **la ventana cambia de monitor**. El ESP32 se conecta por Blueto
 
 | Componente | Notas |
 |---|---|
-| ESP32 normal (DevKit) | No sirven el S2 ni el S3 con este `firmware.bin` |
+| ESP32 normal de 38 pines | No sirven el S2 ni el S3 con este `firmware.bin` |
 | MPU-6050 (GY-521) | Acelerómetro y giroscopio; aquí se usa el giroscopio |
 | Botón pulsador | |
 | Cable USB **de datos** | Para grabar y dar corriente |
@@ -21,12 +21,12 @@ Giras la mano y **la ventana cambia de monitor**. El ESP32 se conecta por Blueto
 | De | A |
 |---|---|
 | MPU-6050 VCC | **3V3** |
-| MPU-6050 GND | GND |
-| MPU-6050 SCL | **GPIO 22** |
-| MPU-6050 SDA | **GPIO 21** |
-| Botón | **GPIO 4** y GND |
+| MPU-6050 GND | GND (junto a G23) |
+| MPU-6050 SCL | **G22** |
+| MPU-6050 SDA | **G21** |
+| Botón | **G4** y GND (junto a G21) |
 
-El orden de los pines cambia según la placa: guíate por el **nombre**, no por la posición.
+El dibujo es de la placa de **38 pines**. Si la tuya es de 30, los pines están en otro lugar: guíate por el **nombre** (G21 también puede decir D21).
 
 Paso a paso animado: **[ver la presentación](https://programadornovato.github.io/JARVIS-MANO-ESP32/PRESENTACION_JARVIS.html)** (ENTER avanza).
 
